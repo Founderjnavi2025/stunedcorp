@@ -143,6 +143,7 @@ export default function Home() {
               <a href="#home" onClick={() => setMenuOpen(false)}>Home</a>
               <a href="#services" onClick={() => setMenuOpen(false)}>Services</a>
               <a href="/products" onClick={() => setMenuOpen(false)}>My Products</a>
+              <a href="/portfolio-lab" onClick={() => setMenuOpen(false)}>My Portfolio</a>
               <a href="#about" onClick={() => setMenuOpen(false)}>About</a>
               <a href="mailto:hello@stunedcorp.com">Contact</a>
             </nav>
