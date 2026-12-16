@@ -1,0 +1,96 @@
+.page {
+  min-height: 100vh;
+  padding: 28px 6%;
+  background: #071326;
+  color: #edf5ff;
+  font-family: Arial, sans-serif;
+}
+.header, .panelHead, .reportTop, .summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.header { max-width: 1100px; margin: auto; }
+.brand { color: #42d9e8; font-size: 21px; font-weight: 900; text-decoration: none; }
+.tag, .eyebrow { color: #42d9e8; font-size: 11px; letter-spacing: 2px; font-weight: 800; }
+.hero {
+  max-width: 1100px; margin: 60px auto 35px;
+  display: flex; justify-content: space-between; align-items: center;
+  background: linear-gradient(120deg,#102c55,#09213e);
+  border: 1px solid #164a73; border-radius: 22px; padding: 35px;
+}
+.hero h1 { font-size: clamp(38px,7vw,65px); line-height: 1; margin: 15px 0; }
+.hero h1 span { color: #39d5e5; }
+.hero p { color: #a8bdd5; max-width: 440px; line-height: 1.7; }
+.heroIcon { font-size: 100px; color: #34d7e7; opacity: .8; }
+.tabs {
+  max-width: 1100px; margin: 0 auto 22px; display: flex; gap: 8px;
+  border-bottom: 1px solid #1d3c5d; overflow-x: auto;
+}
+.tabs button {
+  border: 0; background: transparent; color: #9bb1ca;
+  padding: 15px 20px; cursor: pointer; white-space: nowrap;
+}
+.tabs .active { color: #42d9e8; border-bottom: 2px solid #42d9e8; }
+.panel {
+  max-width: 1100px; margin: 0 auto 20px; padding: 25px;
+  background: #0d2039; border: 1px solid #1c3d5c; border-radius: 17px;
+}
+.panel h2 { margin: 7px 0 18px; font-size: 21px; }
+.panelHead { margin-bottom: 20px; }
+.panelHead span { color: #9bb1ca; font-size: 13px; }
+.panel input,
+.panel select {
+  width: 100%; min-width: 0; padding: 13px;
+  background: #07172b; border: 1px solid #294968;
+  border-radius: 9px; color: #edf5ff; outline: none;
+}
+.panel input:focus, .panel select:focus { border-color: #39d5e5; }
+.panelHead input { max-width: 180px; }
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: 17px; }
+.form label { display: flex; flex-direction: column; gap: 8px; color: #b8cce1; font-size: 13px; }
+.form .full { grid-column: 1 / -1; }
+.primary {
+  border: 0; border-radius: 9px; background: #25c5d8;
+  color: #062038; font-weight: 800; padding: 14px 20px; cursor: pointer;
+}
+.form .primary { align-self: end; }
+.report { padding: 17px 0; border-top: 1px solid #203d59; }
+.report p { margin: 8px 0; color: #9bb1ca; font-size: 13px; }
+.report small { color: #a8bdd5; display: block; }
+.status { display: inline-block; padding: 5px 9px; border-radius: 20px; background: #1d3d5c; color: #c8d9eb; font-size: 11px; }
+.done { color: #5ee0a2; background: #123b35; }
+.issue { color: #ff9999; background: #48252e; }
+.progress { color: #ffd477; background: #493c20; }
+.delete { margin-top: 10px; border: 0; background: transparent; color: #ff9999; cursor: pointer; }
+.date { color: #8faac4; font-size: 12px; }
+.stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin: 22px 0; }
+.stats div { padding: 18px; border-radius: 12px; background: #102a48; display: flex; flex-direction: column; gap: 10px; }
+.stats span { color: #9bb1ca; font-size: 12px; }
+.stats strong { font-size: 27px; }
+.green { color: #5ee0a2; }
+.red { color: #ff9999; }
+.summary { padding: 14px 0; border-top: 1px solid #203d59; }
+.summary span { font-weight: 700; }
+.summary small { display: block; margin-top: 5px; color: #91a9c3; font-weight: 400; }
+.summary strong { color: #42d9e8; font-size: 13px; }
+.empty { padding: 35px 10px; text-align: center; color: #829bb5; }
+.search { margin-bottom: 15px; }
+.footer {
+  max-width: 1100px; margin: 40px auto 10px; padding: 20px 0;
+  border-top: 1px solid #1c3d5c; display: flex;
+  justify-content: space-between; gap: 15px; flex-wrap: wrap;
+  color: #829bb5; font-size: 11px; letter-spacing: 1px;
+}
+.footer a { color: #42d9e8; text-decoration: none; }
+@media(max-width:650px) {
+  .page { padding: 20px 15px; }
+  .hero { margin-top: 30px; padding: 25px 20px; }
+  .heroIcon { display: none; }
+  .panel { padding: 18px; }
+  .form { grid-template-columns: 1fr; }
+  .form .full { grid-column: auto; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .panelHead { align-items: flex-start; flex-wrap: wrap; }
+}

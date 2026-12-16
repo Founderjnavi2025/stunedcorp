@@ -1,0 +1,71 @@
+.page {
+  min-height: 100vh;
+  padding: 28px;
+  background: #071323;
+  color: #edf5ff;
+  font-family: Arial, sans-serif;
+}
+.login {
+  max-width: 400px;
+  margin: 9vh auto;
+  padding: 32px;
+  border: 1px solid #24415e;
+  border-radius: 18px;
+  background: #10243a;
+}
+.logo { color: #42d5e5; font-weight: 900; letter-spacing: 2px; }
+.login > p, .header small, .welcome small { color: #8faac4; font-size: 11px; letter-spacing: 1.5px; }
+.login h1 { margin: 25px 0; }
+.login form { display: grid; gap: 12px; }
+.login label { font-size: 13px; color: #b8cce0; }
+.login input, .panel input, .panel textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  border: 1px solid #294968;
+  border-radius: 9px;
+  background: #09192b;
+  color: white;
+}
+.page button {
+  padding: 13px 18px;
+  border: 0;
+  border-radius: 9px;
+  background: #27c6d9;
+  color: #061725;
+  font-weight: 800;
+  cursor: pointer;
+}
+.login small { display: block; margin-top: 22px; color: #829bb4; }
+.error { color: #ff8585; font-size: 13px; }
+.header, .panelTitle { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+.logout { background: #203b55; color: white; }
+.welcome { margin: 32px 0 22px; }
+.welcome h1 { margin: 8px 0; font-size: clamp(23px, 4vw, 34px); }
+.welcome p, .muted { color: #94abc2; font-size: 13px; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+.stats article, .panel {
+  padding: 20px;
+  border: 1px solid #203b55;
+  border-radius: 13px;
+  background: #10243a;
+}
+.stats small { display: block; color: #91a9c1; font-size: 12px; }
+.stats strong { display: block; margin-top: 10px; font-size: 27px; }
+.panel { margin-bottom: 16px; }
+.panel h2 { margin: 0 0 12px; font-size: 17px; }
+.panel form { display: grid; gap: 12px; }
+.panel textarea { min-height: 90px; resize: vertical; }
+.panelTitle span { color: #9bb4ca; font-size: 12px; }
+.panelTitle input { max-width: 160px; }
+.item { padding: 13px 0; border-top: 1px solid #29435d; display: grid; gap: 6px; }
+.item strong { font-size: 14px; }
+.item span, .item small { color: #91a9c1; font-size: 12px; }
+.monthStats { display: flex; gap: 30px; margin: 20px 0; }
+.monthStats strong { font-size: 25px; }
+.monthStats small { display: block; color: #91a9c1; font-size: 11px; font-weight: 400; }
+@media(max-width:650px) {
+  .page { padding: 17px; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .login { padding: 24px; }
+}
