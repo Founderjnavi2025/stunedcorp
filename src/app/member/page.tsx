@@ -40,10 +40,17 @@ export default function MemberPage() {
   const [reports, setReports] = useState<Report[]>([]);
   const [commands, setCommands] = useState<Command[]>([]);
   const [message, setMessage] = useState("");
-  const [month, setMonth] = useState(new Date().toISOString().slice(0, 7));
+  const [month, setMonth] = useState("");
+  const [today, setToday] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
+    const now = new Date();
+    setMonth(now.toISOString().slice(0, 7));
+    setToday(now.toISOString().slice(0, 10));
+  }, []);
+
+useEffect(() => {
     const session = localStorage.getItem(SESSION_KEY);
     if (session) setLogged(session);
 
@@ -106,7 +113,7 @@ export default function MemberPage() {
     setMessage("");
   }
 
-  const today = new Date().toISOString().slice(0, 10);
+  
   const daily = reports.filter(r => r.date === today);
   const monthly = reports.filter(r => r.date?.startsWith(month));
   const done = monthly.filter(r => r.status === "Selesai").length;

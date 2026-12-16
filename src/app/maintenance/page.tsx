@@ -32,8 +32,8 @@ export default function MaintenancePage() {
   const [reports, setReports] = useState<Report[]>([]);
   const [ready, setReady] = useState(false);
   const [tab, setTab] = useState<"daily" | "monthly" | "clients">("daily");
-  const [date, setDate] = useState(today());
-  const [month, setMonth] = useState(today().slice(0, 7));
+  const [date, setDate] = useState("");
+  const [month, setMonth] = useState("");
   const [clientId, setClientId] = useState("");
   const [activity, setActivity] = useState("");
   const [category, setCategory] = useState("Pemeriksaan");
@@ -43,6 +43,12 @@ export default function MaintenancePage() {
   const [domain, setDomain] = useState("");
   const [pkg, setPkg] = useState("Standard");
   const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    const currentDate = today();
+    setDate(currentDate);
+    setMonth(currentDate.slice(0, 7));
+  }, []);
 
   useEffect(() => {
     try {
