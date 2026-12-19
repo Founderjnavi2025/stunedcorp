@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import styles from "./page.module.css";
-
+import WebsiteChecker from "@/components/WebsiteChecker";
 const rooms = [
   { name: "KiriRoom", image: "/wallpapers/kiriroom.png" },
   { name: "TengahRoom", image: "/wallpapers/tengahroom.png" },
@@ -162,6 +162,7 @@ export default function Home() {
               sizes="120px"
             />
           </div>
+          
 
           <div className={styles.profileInfo}>
             <h1>StunedCorp</h1>
@@ -179,6 +180,7 @@ export default function Home() {
             </div>
           </div>
         </article>
+        <WebsiteChecker />
 
         <div className={styles.infoGrid}>
           <article className={styles.infoCard} id="services">
