@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import styles from "./page.module.css";
-import dataset from "../data/produkdatasetsementara.json";
+import dataset from "./data/produkdatasetsementara.json";
 
 type Video = {
   id: string;
