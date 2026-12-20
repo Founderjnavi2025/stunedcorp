@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import styles from "./page.module.css";
-import dataset from "./data/produkdatasetsementara.json";
+import dataset from "../data/produkdatasetsementara.json";
 
 type Video = {
   id: string;
@@ -12,161 +13,372 @@ type Video = {
   status: string;
 };
 
-export default function CiiCindyCatalog() {
-  const [videos, setVideos] = useState<Video[]>([]);
-  const [likes, setLikes] = useState<string[]>([]);
+const STORAGE_KEY = "cii-cindy-admin-videos";
+
+const menu = [
+  ["▦", "Dashboard", "#dashboard", true],
+  ["👗", "Produk", "#produk", true],
+  ["🛍️", "Pesanan", "#pesanan", true],
+  ["👥", "Pelanggan", "#pelanggan", false],
+  ["🏷️", "Kategori", "#kategori", false],
+  ["▶", "Konten Katalog", "#konten", true],
+  ["🎥", "Video", "/portfolio-lab/cii-cindy/admin/videos", true],
+  ["📊", "Laporan", "#laporan", false],
+  ["％", "Diskon & Promo", "#promo", false],
+  ["⚙", "Pengaturan", "#pengaturan", false],
+] as const;
+
+export default function AdminDashboard() {
+  const [videos, setVideos] = useState<Video[]>(dataset.videos);
+  const [isReady, setIsReady] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const savedVideos = localStorage.getItem("cii-cindy-admin-videos");
-    const savedLikes = localStorage.getItem("cii-cindy-likes");
+    const saved = localStorage.getItem(STORAGE_KEY);
 
-    let extraVideos: Video[] = [];
-
-    try {
-      extraVideos = savedVideos ? JSON.parse(savedVideos) : [];
-    } catch {
-      extraVideos = [];
+    if (saved) {
+      try {
+        setVideos([...dataset.videos, ...JSON.parse(saved)]);
+      } catch {
+        localStorage.removeItem(STORAGE_KEY);
+      }
     }
 
-    try {
-      setLikes(savedLikes ? JSON.parse(savedLikes) : []);
-    } catch {
-      setLikes([]);
-    }
-
-    setVideos([...dataset.videos, ...extraVideos]);
+    setIsReady(true);
   }, []);
 
-  function toggleLike(id: string) {
-    const updated = likes.includes(id)
-      ? likes.filter((item) => item !== id)
-      : [...likes, id];
+  useEffect(() => {
+    if (!menuOpen) return;
 
-    setLikes(updated);
-    localStorage.setItem("cii-cindy-likes", JSON.stringify(updated));
-  }
+    const original = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
 
-  function getProduct(code: string) {
-    return dataset.products.find((item) => item.code === code);
-  }
+    return () => {
+      document.body.style.overflow = original;
+    };
+  }, [menuOpen]);
 
-  function checkout(codes: string[]) {
-    window.location.href =
-      "/portfolio-lab/cii-cindy/checkout?codes=" +
-      encodeURIComponent(codes.join(","));
+  const activeVideos = videos.filter(
+    (video) => video.status === "published"
+  ).length;
+
+  const orderCount = 0;
+
+  function closeMenu() {
+    setMenuOpen(false);
   }
 
   return (
     <main className={styles.page}>
-      <header className={styles.header}>
-        <div>
-          <span className={styles.eyebrow}>VIDEO COMMERCE</span>
-          <h1>CC SESIL</h1>
-          <p>Grosir Baju Cewek · Koleksi terbaru</p>
+      <aside
+        className={`${styles.sidebar} ${
+          menuOpen ? styles.sidebarOpen : ""
+        }`}
+      >
+        <button
+          type="button"
+          className={styles.closeMenu}
+          onClick={closeMenu}
+          aria-label="Tutup menu"
+        >
+          ✕
+        </button>
+
+        <div className={styles.logo}>
+          <div className={styles.logoIcon}>C</div>
+          <div>
+            <strong>CC SESIL</strong>
+            <span>Sesilia Nic Cindy</span>
+            <small>INDONESIAN CLOTHING STORE</small>
+          </div>
         </div>
-        <a href="/portfolio-lab/cii-cindy/checkout" className={styles.cart}>
-          <span>🛒</span> Checkout
-        </a>
-      </header>
 
-      <div className={styles.feed}>
-        {videos.map((video) => {
-          const products = video.productCodes
-            .map(getProduct)
-            .filter(
-              (product): product is NonNullable<typeof product> =>
-                Boolean(product && product.active)
-            );
+        <nav className={styles.menu}>
+          {menu.map(([icon, label, href, available], index) => (
+            <a
+              key={label}
+              href={href}
+              className={[
+                index === 0 ? styles.active : "",
+                !available ? styles.menuDisabled : "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              onClick={closeMenu}
+              aria-disabled={!available}
+            >
+              <span>{icon}</span>
+              {label}
+              {!available && (
+                <small className={styles.soonBadge}>Segera</small>
+              )}
+              {label === "Pesanan" && orderCount > 0 && (
+                <small className={styles.menuBadge}>{orderCount}</small>
+              )}
+            </a>
+          ))}
+        </nav>
 
-          const embedUrl =
-            "https://www.facebook.com/plugins/video.php?href=" +
-            encodeURIComponent(video.url) +
-            "&show_text=false&width=500";
+        <div className={styles.promo}>
+          <div className={styles.promoImage}>♡</div>
+          <strong>Koleksi CC SESIL</strong>
+          <span>Lihat katalog toko</span>
+          <Link href="/portfolio-lab/cii-cindy" onClick={closeMenu}>
+            Buka Katalog →
+          </Link>
+        </div>
 
-          return (
-            <article className={styles.reel} key={video.id}>
-              <div className={styles.videoArea}>
-                <iframe
-                  src={embedUrl}
-                  title={video.title}
-                  allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                  allowFullScreen
-                  loading="lazy"
-                />
+        <div className={styles.sidebarUser}>
+          <div className={styles.avatar}>S</div>
+          <div>
+            <strong>Sesilia Nic</strong>
+            <small>Admin Toko</small>
+          </div>
+        </div>
+      </aside>
 
-                <div className={styles.videoOverlay}>
-                  <div className={styles.videoText}>
-                    <span className={styles.videoLabel}>CC SESIL VIDEO</span>
-                    <h2>{video.title}</h2>
-                    <p>Pilih kode produk di bawah untuk membeli.</p>
-                  </div>
+      {menuOpen && (
+        <div
+          className={styles.overlay}
+          onClick={closeMenu}
+          aria-hidden="true"
+        />
+      )}
 
-                  <div className={styles.actions}>
-                    <button
-                      type="button"
-                      onClick={() => toggleLike(video.id)}
-                      className={likes.includes(video.id) ? styles.liked : ""}
-                    >
-                      <span>{likes.includes(video.id) ? "♥" : "♡"}</span>
-                      <small>{likes.includes(video.id) ? "Liked" : "Like"}</small>
-                    </button>
+      <section className={styles.main} id="dashboard">
+        <header className={styles.topbar}>
+          <div className={styles.topbarLeft}>
+            <button
+              type="button"
+              className={styles.menuButton}
+              onClick={() => setMenuOpen(true)}
+              aria-label="Buka menu"
+            >
+              ☰
+            </button>
+            <div>
+              <span className={styles.eyebrow}>STORE MANAGEMENT</span>
+              <h1>
+                Dashboard <span>♡</span>
+              </h1>
+              <p>Selamat datang di pusat operasional CC SESIL.</p>
+            </div>
+          </div>
 
-                    <a href={video.url} target="_blank" rel="noreferrer">
-                      <span>↗</span>
-                      <small>Video</small>
-                    </a>
-                  </div>
+          <div className={styles.topActions}>
+            <span className={styles.demo}>MODE DEMO</span>
+            <Link
+              href="/portfolio-lab/cii-cindy"
+              className={styles.storeLink}
+            >
+              Lihat Toko ↗
+            </Link>
+          </div>
+        </header>
+
+        <section className={styles.stats}>
+          <article>
+            <span className={styles.statIcon}>👗</span>
+            <div>
+              <small>Total Produk</small>
+              <strong>{dataset.products.length}</strong>
+              <span>Produk aktif di katalog</span>
+            </div>
+          </article>
+
+          <article>
+            <span className={styles.statIcon}>🎥</span>
+            <div>
+              <small>Total Konten Video</small>
+              <strong>{videos.length}</strong>
+              <span>
+                {activeVideos} sudah dipublikasikan
+              </span>
+            </div>
+          </article>
+
+          <article>
+            <span className={styles.statIcon}>🛍️</span>
+            <div>
+              <small>Pesanan Tercatat</small>
+              <strong>{orderCount}</strong>
+              <span>Belum terhubung ke penyimpanan</span>
+            </div>
+          </article>
+
+          <article>
+            <span className={styles.statIcon}>📦</span>
+            <div>
+              <small>Status Sistem</small>
+              <strong>Demo</strong>
+              <span>Data tersimpan lokal di browser</span>
+            </div>
+          </article>
+        </section>
+
+        <div className={styles.content}>
+          <div className={styles.leftColumn}>
+            <section className={styles.card} id="produk">
+              <div className={styles.cardHeader}>
+                <div>
+                  <h2>Daftar Produk</h2>
+                  <p>Katalog produk CC SESIL</p>
+                </div>
+                <span className={styles.count}>
+                  {dataset.products.length} produk
+                </span>
+              </div>
+
+              <div className={styles.tableWrap}>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Produk</th>
+                      <th>Kode</th>
+                      <th>Harga</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {dataset.products.map((product) => (
+                      <tr key={product.code}>
+                        <td data-label="Produk">
+                          <strong>{product.name}</strong>
+                        </td>
+                        <td data-label="Kode">
+                          <span className={styles.code}>
+                            {product.code}
+                          </span>
+                        </td>
+                        <td data-label="Harga">
+                          Rp{" "}
+                          {product.price.toLocaleString("id-ID")}
+                        </td>
+                        <td data-label="Status">
+                          <span className={styles.activeStatus}>
+                            ● Terdaftar
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section className={styles.card} id="pesanan">
+              <div className={styles.cardHeader}>
+                <div>
+                  <h2>Pesanan Terbaru</h2>
+                  <p>Aktivitas pemesanan pelanggan</p>
+                </div>
+                <span className={styles.count}>Belum tersedia</span>
+              </div>
+
+              <div className={styles.empty}>
+                <span>🛍️</span>
+                <strong>Belum ada data pesanan</strong>
+                <p>
+                  Pesanan akan muncul di sini setelah checkout
+                  terhubung ke sistem penyimpanan.
+                </p>
+              </div>
+            </section>
+          </div>
+
+          <aside className={styles.rightColumn}>
+            <section className={styles.card} id="konten">
+              <div className={styles.cardHeader}>
+                <div>
+                  <h2>Konten Katalog</h2>
+                  <p>
+                    Kelola video Facebook dan hubungkan dengan
+                    produk.
+                  </p>
                 </div>
               </div>
 
-              <div className={styles.products}>
-                <div className={styles.productHeading}>
-                  <strong>Produk dalam video</strong>
-                  <span>{products.length} produk</span>
+              <div className={styles.empty}>
+                <span>🎥</span>
+                <strong>Manajemen Konten Katalog</strong>
+                <p>
+                  Tambahkan video Facebook, judul konten, kode
+                  produk, nama produk, dan harga melalui halaman
+                  manajemen video.
+                </p>
+
+                <Link
+                  href="/portfolio-lab/cii-cindy/admin/videos"
+                  className={styles.manageLink}
+                >
+                  Buka Manajemen Video →
+                </Link>
+              </div>
+            </section>
+
+            <section className={styles.card}>
+              <div className={styles.cardHeader}>
+                <div>
+                  <h2>Video Terdaftar</h2>
+                  <p>Ringkasan konten katalog</p>
                 </div>
+                <Link href="/portfolio-lab/cii-cindy/admin/videos">
+                  Kelola →
+                </Link>
+              </div>
 
-                {products.map((product) => (
-                  <button
-                    key={product.code}
-                    className={styles.productButton}
-                    onClick={() => checkout([product.code])}
-                  >
-                    <span>
-                      <strong>{product.code}</strong>
-                      <small>{product.name}</small>
-                    </span>
-                    <span className={styles.price}>
-                      Rp{product.price.toLocaleString("id-ID")}
-                      <b>›</b>
-                    </span>
-                  </button>
-                ))}
+              <div className={styles.videoList}>
+                {!isReady && (
+                  <p className={styles.videoLoading}>
+                    Memuat daftar video...
+                  </p>
+                )}
 
-                {products.length > 1 && (
-                  <button
-                    className={styles.buyAll}
-                    onClick={() => checkout(products.map((p) => p.code))}
-                  >
-                    Beli semua produk dalam video
-                  </button>
+                {isReady &&
+                  videos
+                    .slice(-4)
+                    .reverse()
+                    .map((video) => (
+                      <article key={video.id}>
+                        <span className={styles.play}>▶</span>
+                        <div>
+                          <strong>{video.title}</strong>
+                          <small>
+                            {video.productCodes.join(", ") ||
+                              "Tanpa produk"}
+                          </small>
+                        </div>
+                        <span className={styles.videoStatus}>
+                          {video.status === "published"
+                            ? "Live"
+                            : video.status === "inactive"
+                              ? "Nonaktif"
+                              : "Draft"}
+                        </span>
+                      </article>
+                    ))}
+
+                {isReady && videos.length === 0 && (
+                  <p className={styles.videoLoading}>
+                    Belum ada video terdaftar.
+                  </p>
                 )}
               </div>
-            </article>
-          );
-        })}
 
-        {videos.length === 0 && (
-          <div className={styles.empty}>
-            <span>▶</span>
-            <h2>Belum ada video</h2>
-            <p>Video akan muncul setelah admin menambahkannya.</p>
-          </div>
-        )}
-      </div>
+              <Link
+                className={styles.manageLink}
+                href="/portfolio-lab/cii-cindy/admin/videos"
+              >
+                Buka Manajemen Video →
+              </Link>
+            </section>
+          </aside>
+        </div>
 
-      <footer className={styles.footer}>
-        CC SESIL · Video Commerce Demo
-      </footer>
+        <footer className={styles.footer}>
+          CC SESIL · Admin Dashboard · Demo Environment
+        </footer>
+      </section>
     </main>
   );
 }

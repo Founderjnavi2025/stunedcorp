@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
@@ -9,6 +10,9 @@ type CartItem = {
   quantity: number;
 };
 
+const BANK_NUMBER = "5370281639";
+const BANK_OWNER = "SESILIA TRIHARTATI";
+
 export default function CheckoutPage() {
   const [cart, setCart] = useState<CartItem[]>([
     { code: "0057", quantity: 1 },
@@ -19,25 +23,22 @@ export default function CheckoutPage() {
   const [form, setForm] = useState({
     name: "",
     whatsapp: "",
-    province: "",
-    city: "",
-    district: "",
-    postalCode: "",
     address: "",
-    note: "",
-    payment: "QRIS",
+    payment: "BCA",
   });
 
-  const [submitted, setSubmitted] = useState(false);
-  const [orderId, setOrderId] = useState("");
+  const [copied, setCopied] = useState(false);
+
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const codes = (params.get("codes") || "")
       .split(",")
       .map((code) => code.trim())
-      .filter((code, index, array) =>
-        code && array.indexOf(code) === index &&
-        dataset.products.some((product) => product.code === code)
+      .filter(
+        (code, index, array) =>
+          code &&
+          array.indexOf(code) === index &&
+          dataset.products.some((product) => product.code === code)
       );
 
     if (codes.length > 0) {
@@ -45,15 +46,16 @@ export default function CheckoutPage() {
     }
   }, []);
 
-
   const products = useMemo(
     () =>
-      cart.map((item) => {
-        const product = dataset.products.find(
-          (p) => p.code === item.code
-        );
-        return { ...item, product };
-      }).filter((item) => item.product),
+      cart
+        .map((item) => {
+          const product = dataset.products.find(
+            (p) => p.code === item.code
+          );
+          return { ...item, product };
+        })
+        .filter((item) => item.product),
     [cart]
   );
 
@@ -62,15 +64,13 @@ export default function CheckoutPage() {
     0
   );
 
-  function updateField(
-    field: keyof typeof form,
-    value: string
-  ) {
+  function updateField(field: keyof typeof form, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));
   }
 
   function updateQuantity(code: string, quantity: number) {
     if (quantity < 1) return;
+
     setCart((prev) =>
       prev.map((item) =>
         item.code === code ? { ...item, quantity } : item
@@ -82,6 +82,16 @@ export default function CheckoutPage() {
     setCart((prev) => prev.filter((item) => item.code !== code));
   }
 
+  async function copyBankNumber() {
+    try {
+      await navigator.clipboard.writeText(BANK_NUMBER);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      alert("Nomor rekening: " + BANK_NUMBER);
+    }
+  }
+
   function submitOrder(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
@@ -90,158 +100,219 @@ export default function CheckoutPage() {
       return;
     }
 
-    const id = `CC-${Date.now().toString().slice(-8)}`;
-    setOrderId(id);
-    setSubmitted(true);
-  }
+    const itemText = products
+      .map(
+        ({ code, quantity, product }) =>
+          `${code} - ${product!.name} x${quantity} = ${rupiah(
+            product!.price * quantity
+          )}`
+      )
+      .join("\n");
 
-  if (submitted) {
-    return (
-      <main className={styles.page}>
-        <section className={styles.success}>
-          <div className={styles.successIcon}>✓</div>
-          <p className={styles.eyebrow}>DEMO CHECKOUT</p>
-          <h1>Pesanan berhasil dibuat!</h1>
-          <p>Terima kasih, {form.name}. Pesananmu sudah tercatat dalam simulasi.</p>
-          <div className={styles.orderNumber}>
-            <span>Nomor pesanan</span>
-            <strong>{orderId}</strong>
-          </div>
-          <div className={styles.summary}>
-            <div><span>Metode pembayaran</span><strong>{form.payment}</strong></div>
-            <div><span>Total produk</span><strong>{rupiah(subtotal)}</strong></div>
-            <div><span>Ongkir</span><strong>Dikonfirmasi admin</strong></div>
-          </div>
-          <p className={styles.notice}>
-            Ini hanya simulasi. Belum ada pembayaran atau pesanan sungguhan.
-          </p>
-          <button className={styles.primary} onClick={() => window.location.reload()}>
-            Kembali ke checkout
-          </button>
-        </section>
-      </main>
-    );
+    const message = [
+      "Halo Admin CC SESIL, saya ingin konfirmasi pesanan.",
+      "",
+      `Nama: ${form.name}`,
+      `WhatsApp: ${form.whatsapp}`,
+      `Alamat: ${form.address}`,
+      "",
+      "Rincian pesanan:",
+      itemText,
+      "",
+      `Subtotal: ${rupiah(subtotal)}`,
+      "Ongkos kirim: Mohon informasikan melalui WhatsApp.",
+      `Metode pembayaran: ${
+        form.payment === "BCA"
+          ? "Transfer BCA"
+          : "Konfirmasi dengan Admin"
+      }`,
+      "",
+      "Mohon konfirmasi total pembayaran dan ongkir. Terima kasih.",
+    ].join("\n");
+
+    window.location.href =
+      "https://wa.me/?text=" + encodeURIComponent(message);
   }
 
   return (
     <main className={styles.page}>
       <header className={styles.header}>
+        <a href="/portfolio-lab/cii-cindy" className={styles.brand}>
+          CC <span>SESIL</span>
+        </a>
         <div>
-          <p className={styles.eyebrow}>VIDEO COMMERCE</p>
-          <h1>{dataset.store.name}</h1>
-          <p>{dataset.store.description}</p>
+          <strong>Grosir Baju Cewek</strong>
+          <small>Checkout pesanan</small>
         </div>
-        <span className={styles.demoBadge}>DEMO</span>
+        <a
+          href="/portfolio-lab/cii-cindy"
+          className={styles.back}
+        >
+          ← Belanja
+        </a>
       </header>
 
       <form onSubmit={submitOrder} className={styles.layout}>
-        <div className={styles.main}>
-          <section className={styles.card}>
-            <div className={styles.sectionTitle}>
-              <span>01</span>
-              <div><h2>Informasi pembeli</h2><p>Siapa yang menerima pesanan?</p></div>
-            </div>
-
-            <label>Nama lengkap *</label>
-            <input required value={form.name} onChange={(e) => updateField("name", e.target.value)} placeholder="Nama penerima" />
-
-            <label>Nomor WhatsApp *</label>
-            <input required type="tel" value={form.whatsapp} onChange={(e) => updateField("whatsapp", e.target.value)} placeholder="08xxxxxxxxxx" />
-
-          </section>
-
-          <section className={styles.card}>
-            <div className={styles.sectionTitle}>
-              <span>02</span>
-              <div><h2>Alamat pengiriman</h2><p>Pastikan alamat lengkap dan benar.</p></div>
-            </div>
-
-            <label>Provinsi *</label>
-            <input required value={form.province} onChange={(e) => updateField("province", e.target.value)} placeholder="Provinsi" />
-
-            <div className={styles.twoColumns}>
-              <div>
-                <label>Kota / Kabupaten *</label>
-                <input required value={form.city} onChange={(e) => updateField("city", e.target.value)} placeholder="Kota tujuan" />
-              </div>
-              <div>
-                <label>Kecamatan *</label>
-                <input required value={form.district} onChange={(e) => updateField("district", e.target.value)} placeholder="Kecamatan" />
-              </div>
-            </div>
-
-            <label>Kode pos *</label>
-            <input required value={form.postalCode} onChange={(e) => updateField("postalCode", e.target.value)} placeholder="Kode pos" />
-
-            <label>Alamat lengkap *</label>
-            <textarea required rows={4} value={form.address} onChange={(e) => updateField("address", e.target.value)} placeholder="Nama jalan, nomor rumah, RT/RW, patokan..." />
-          </section>
-
-          <section className={styles.card}>
-            <div className={styles.sectionTitle}>
-              <span>03</span>
-              <div><h2>Catatan pesanan</h2><p>Informasi tambahan jika diperlukan.</p></div>
-            </div>
-            <textarea rows={3} value={form.note} onChange={(e) => updateField("note", e.target.value)} placeholder="Catatan untuk penjual (opsional)" />
-          </section>
-
-          <section className={styles.card}>
-            <div className={styles.sectionTitle}>
-              <span>04</span>
-              <div><h2>Metode pembayaran</h2><p>Pilih metode pembayaran.</p></div>
-            </div>
-            <label className={styles.paymentOption}>
-              <input type="radio" name="payment" checked={form.payment === "QRIS"} onChange={() => updateField("payment", "QRIS")} />
-              <span className={styles.paymentIcon}>▦</span>
-              <span><strong>QRIS</strong><small>Pembayaran kode QR (simulasi)</small></span>
-            </label>
-            <label className={styles.paymentOption}>
-              <input type="radio" name="payment" checked={form.payment === "BANK_TRANSFER"} onChange={() => updateField("payment", "BANK_TRANSFER")} />
-              <span className={styles.paymentIcon}>▤</span>
-              <span><strong>Transfer bank</strong><small>Instruksi transfer (simulasi)</small></span>
-            </label>
-          </section>
-        </div>
-
-        <aside className={styles.card + " " + styles.orderCard}>
+        <section className={styles.card}>
           <div className={styles.sectionTitle}>
-            <span>05</span>
-            <div><h2>Pesanan kamu</h2><p>{products.length} jenis produk</p></div>
+            <span>01</span>
+            <div>
+              <h2>Pesanan Kamu</h2>
+              <p>{products.length} jenis produk dipilih</p>
+            </div>
           </div>
 
           {products.map(({ code, quantity, product }) => (
             <div className={styles.product} key={code}>
               <div className={styles.productInfo}>
                 <strong>{product!.name}</strong>
-                <small>Kode: {code}</small>
-                <strong>{rupiah(product!.price * quantity)}</strong>
+                <small>Kode produk: {code}</small>
+                <b>{rupiah(product!.price * quantity)}</b>
                 <div className={styles.quantity}>
-                  <button type="button" onClick={() => updateQuantity(code, quantity - 1)}>−</button>
+                  <button
+                    type="button"
+                    onClick={() => updateQuantity(code, quantity - 1)}
+                    disabled={quantity <= 1}
+                  >
+                    −
+                  </button>
                   <span>{quantity}</span>
-                  <button type="button" onClick={() => updateQuantity(code, quantity + 1)}>+</button>
-                  <button type="button" className={styles.remove} onClick={() => removeItem(code)}>Hapus</button>
+                  <button
+                    type="button"
+                    onClick={() => updateQuantity(code, quantity + 1)}
+                  >
+                    +
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.remove}
+                    onClick={() => removeItem(code)}
+                  >
+                    Hapus
+                  </button>
                 </div>
               </div>
             </div>
           ))}
 
-          {products.length === 0 && <p>Keranjang kosong.</p>}
+          {products.length === 0 && (
+            <p className={styles.empty}>Keranjang masih kosong.</p>
+          )}
 
           <div className={styles.total}>
-            <div><span>Subtotal produk</span><strong>{rupiah(subtotal)}</strong></div>
-            <div><span>Ongkos kirim</span><strong>Konfirmasi admin</strong></div>
-            <div className={styles.grandTotal}><span>Total sementara</span><strong>{rupiah(subtotal)}</strong></div>
+            <div>
+              <span>Subtotal produk</span>
+              <strong>{rupiah(subtotal)}</strong>
+            </div>
+            <div>
+              <span>Ongkos kirim</span>
+              <strong className={styles.shipping}>
+                Ditentukan Admin via WA
+              </strong>
+            </div>
+            <div className={styles.grandTotal}>
+              <span>Total sementara</span>
+              <strong>{rupiah(subtotal)}</strong>
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.card}>
+          <div className={styles.sectionTitle}>
+            <span>02</span>
+            <div>
+              <h2>Data Pembeli</h2>
+              <p>Isi informasi penerima pesanan.</p>
+            </div>
           </div>
 
-          <button className={styles.primary} type="submit">
-            Buat pesanan
+          <label htmlFor="name">Nama Lengkap *</label>
+          <input
+            id="name"
+            required
+            value={form.name}
+            onChange={(e) => updateField("name", e.target.value)}
+            placeholder="Nama penerima"
+          />
+
+          <label htmlFor="whatsapp">Nomor WhatsApp *</label>
+          <input
+            id="whatsapp"
+            required
+            type="tel"
+            value={form.whatsapp}
+            onChange={(e) => updateField("whatsapp", e.target.value)}
+            placeholder="08xxxxxxxxxx"
+          />
+
+          <label htmlFor="address">Alamat Lengkap *</label>
+          <textarea
+            id="address"
+            required
+            rows={4}
+            value={form.address}
+            onChange={(e) => updateField("address", e.target.value)}
+            placeholder="Jalan, nomor rumah, RT/RW, kelurahan, kecamatan, kota, provinsi, dan kode pos"
+          />
+
+          <div className={styles.paymentHeading}>
+            <h3>Pembayaran</h3>
+            <p>Pilih cara konfirmasi pembayaran.</p>
+          </div>
+
+          <label className={styles.paymentOption}>
+            <input
+              type="radio"
+              name="payment"
+              checked={form.payment === "BCA"}
+              onChange={() => updateField("payment", "BCA")}
+            />
+            <span className={styles.paymentIcon}>▤</span>
+            <span>
+              <strong>Transfer BCA</strong>
+              <small>{BANK_NUMBER} · a.n. {BANK_OWNER}</small>
+            </span>
+          </label>
+
+          {form.payment === "BCA" && (
+            <button
+              type="button"
+              className={styles.copyButton}
+              onClick={copyBankNumber}
+            >
+              {copied ? "✓ Nomor rekening tersalin" : "Salin nomor rekening"}
+            </button>
+          )}
+
+          <label className={styles.paymentOption}>
+            <input
+              type="radio"
+              name="payment"
+              checked={form.payment === "WA"}
+              onChange={() => updateField("payment", "WA")}
+            />
+            <span className={styles.paymentIcon}>✆</span>
+            <span>
+              <strong>Konfirmasi via WA Admin</strong>
+              <small>Hubungi admin untuk instruksi pembayaran.</small>
+            </span>
+          </label>
+        </section>
+
+        <div className={styles.stickyBar}>
+          <div>
+            <small>Total sementara</small>
+            <strong>{rupiah(subtotal)}</strong>
+          </div>
+          <button type="submit" disabled={products.length === 0}>
+            Buat Pesanan <span>· {rupiah(subtotal)}</span>
           </button>
-          <p className={styles.disclaimer}>Dengan melanjutkan, kamu menyetujui pemrosesan data untuk pesanan demo ini.</p>
-        </aside>
+          <p>Rincian pesanan akan dibuka melalui WhatsApp.</p>
+        </div>
       </form>
 
       <footer className={styles.footer}>
-        {dataset.store.name} · {dataset.store.description}
+        CC SESIL · Grosir Baju Cewek
       </footer>
     </main>
   );

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -19,6 +20,8 @@ export default function AdminVideosPage() {
   const [url, setUrl] = useState("");
   const [title, setTitle] = useState("");
   const [codes, setCodes] = useState("");
+  const [productName, setProductName] = useState("");
+  const [price, setPrice] = useState("");
   const [message, setMessage] = useState("");
 
   useEffect(() => {
@@ -77,10 +80,31 @@ export default function AdminVideosPage() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedSaved));
     setVideos([...dataset.videos, ...updatedSaved]);
 
+    // Data harga dan nama hanya disimpan sebagai catatan demo.
+    if (productName.trim() || price.trim()) {
+      const productNotes = JSON.parse(
+        localStorage.getItem("cii-cindy-product-notes") || "{}"
+      );
+
+      productCodes.forEach((code) => {
+        productNotes[code] = {
+          name: productName.trim(),
+          price: Number(price) || 0,
+        };
+      });
+
+      localStorage.setItem(
+        "cii-cindy-product-notes",
+        JSON.stringify(productNotes)
+      );
+    }
+
     setUrl("");
     setTitle("");
     setCodes("");
-    setMessage("Video berhasil ditambahkan!");
+    setProductName("");
+    setPrice("");
+    setMessage("Video dan catatan harga berhasil disimpan!");
   }
 
   function deleteVideo(id: string) {
@@ -112,7 +136,7 @@ export default function AdminVideosPage() {
       <section className={styles.card}>
         <h2>Tambah video baru</h2>
         <p className={styles.description}>
-          Masukkan video Facebook dan kode produk yang tampil di dalamnya.
+          Masukkan video Facebook, kode produk, dan informasi harga.
         </p>
 
         <form onSubmit={saveVideo}>
@@ -144,12 +168,29 @@ export default function AdminVideosPage() {
             Pisahkan beberapa kode produk dengan tanda koma.
           </small>
 
+          <label>Nama produk (catatan demo)</label>
+          <input
+            value={productName}
+            onChange={(e) => setProductName(e.target.value)}
+            placeholder="Contoh: Tanktop Knit Pink"
+          />
+
+          <label>Harga produk (Rp)</label>
+          <input
+            type="number"
+            min="0"
+            value={price}
+            onChange={(e) => setPrice(e.target.value)}
+            placeholder="39000"
+          />
+
           <div className={styles.productReference}>
             <strong>Kode produk tersedia</strong>
             <div className={styles.codeList}>
               {dataset.products.map((product) => (
                 <span key={product.code}>
-                  {product.code} · {product.name}
+                  {product.code} · {product.name} · Rp{" "}
+                  {product.price.toLocaleString("id-ID")}
                 </span>
               ))}
             </div>
